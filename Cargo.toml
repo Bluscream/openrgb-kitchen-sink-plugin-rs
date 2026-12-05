@@ -1,11 +1,11 @@
 [package]
-name = "openrgb-kitchen-sink-plugin"
+name = "openrgb-kitchen-sink-plugin-rs"
 description = "OpenRGB kitchen-sink plugin in Rust: exercises every openrgb-plugin-rs feature"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 license = "GPL-2.0-or-later"
-repository = "https://github.com/Bluscream/openrgb-kitchen-sink-plugin"
+repository = "https://github.com/Bluscream/openrgb-kitchen-sink-plugin-rs"
 publish = false
 
 [lib]

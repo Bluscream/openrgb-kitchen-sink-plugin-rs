@@ -56,7 +56,7 @@ impl Kind {
             description: format!("Kitchen-sink demo device ({})", self.layout()),
             version: env!("CARGO_PKG_VERSION").into(),
             serial: self.key().into(),
-            location: "openrgb-kitchen-sink-plugin".into(),
+            location: "openrgb-kitchen-sink-plugin-rs".into(),
             device_type,
             zones,
         }

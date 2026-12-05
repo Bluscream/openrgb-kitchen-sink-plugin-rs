@@ -2,6 +2,6 @@
 
 fn main() -> Result<(), openrgb_plugin_build::Error> {
     openrgb_plugin_build::PluginBuild::new("org.bluscream.openrgb-kitchen-sink", "Kitchen Sink")
-        .url("https://github.com/Bluscream/openrgb-kitchen-sink-plugin")
+        .url("https://github.com/Bluscream/openrgb-kitchen-sink-plugin-rs")
         .build()
 }

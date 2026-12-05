@@ -206,7 +206,7 @@ impl Plugin for KitchenSink {
         PluginInfo {
             description: "Exercises every feature of openrgb-plugin-rs".into(),
             version: env!("CARGO_PKG_VERSION").into(),
-            url: "https://github.com/Bluscream/openrgb-kitchen-sink-plugin".into(),
+            url: "https://github.com/Bluscream/openrgb-kitchen-sink-plugin-rs".into(),
             ..PluginInfo::new("KitchenSinkPlugin", "Kitchen Sink")
         }
     }

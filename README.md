@@ -3,7 +3,7 @@
 An [OpenRGB](https://openrgb.org) plugin that exercises **every feature** of
 [openrgb-plugin-rs](https://github.com/Bluscream/openrgb-plugin-rs), the SDK for writing OpenRGB
 plugins in safe Rust. Created from
-[openrgb-rust-plugin-template](https://github.com/Bluscream/openrgb-rust-plugin-template). Use it as a
+[openrgb-plugin-template-rs](https://github.com/Bluscream/openrgb-plugin-template-rs). Use it as a
 reference for what the SDK can do, or as a smoke test after changing the SDK.
 
 ![The Kitchen Sink tab in OpenRGB](docs/tab.png)
