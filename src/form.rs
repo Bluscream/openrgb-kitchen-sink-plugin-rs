@@ -125,24 +125,32 @@ pub fn build(settings: &Settings, summaries: &[(Kind, u64, String)]) -> Form {
                        drawn by the C++ shim."
                     .into(),
             },
-            settings_group(settings),
-            actions_group(),
-            Item::Group {
-                title: "Devices".into(),
-                form: false,
+            // Item::Columns puts items side by side; Item::Stack stacks them without a frame.
+            Item::Columns {
                 stretch: true,
-                items: vec![Item::Table {
-                    id: DEVICES.into(),
-                    columns: vec![
-                        "Show".into(),
-                        "Name".into(),
-                        "Layout".into(),
-                        "Updates from OpenRGB".into(),
-                        "LED 1".into(),
-                    ],
-                    rows: device_rows(settings, summaries),
-                    stretch: true,
-                }],
+                items: vec![
+                    Item::Stack {
+                        stretch: false,
+                        items: vec![settings_group(settings), actions_group()],
+                    },
+                    Item::Group {
+                        title: "Devices".into(),
+                        form: false,
+                        stretch: true,
+                        items: vec![Item::Table {
+                            id: DEVICES.into(),
+                            columns: vec![
+                                "Show".into(),
+                                "Name".into(),
+                                "Layout".into(),
+                                "Updates from OpenRGB".into(),
+                                "LED 1".into(),
+                            ],
+                            rows: device_rows(settings, summaries),
+                            stretch: true,
+                        }],
+                    },
+                ],
             },
         ],
     }
