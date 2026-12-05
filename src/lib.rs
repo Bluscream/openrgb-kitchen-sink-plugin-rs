@@ -1,127 +1,263 @@
-//! My OpenRGB plugin: one virtual LED strip and a small settings tab.
+//! Kitchen-sink OpenRGB plugin: exercises every feature of openrgb-plugin-rs.
+//!
+//! - four virtual devices covering every zone layout (single, linear, matrix, multi-zone),
+//! - colour callbacks from OpenRGB (counted per device),
+//! - writing colours to devices and reading them back, renaming a device (`Device::update`),
+//! - adding/removing devices at runtime (table checkboxes),
+//! - settings persisted in OpenRGB.json,
+//! - logging at every level,
+//! - a settings tab using every item kind, updated from a background thread,
+//! - a deliberate panic, to show that the SDK catches it and OpenRGB keeps running.
 
-use openrgb_plugin::ui::{Event, Form, Item, Update};
-use openrgb_plugin::{
-    Color, Device, DeviceHandler, DeviceSpec, DeviceType, Host, LogLevel, Plugin, PluginInfo,
-    ZoneSpec, export_plugin,
-};
-use serde::{Deserialize, Serialize};
-use std::sync::{Arc, Mutex, PoisonError};
+mod animator;
+mod devices;
+mod form;
+mod settings;
 
-/// Stored in OpenRGB.json under the settings key from `PluginInfo`.
-#[derive(Default, Serialize, Deserialize)]
-struct Settings {
-    greeting: String,
-}
+use animator::Animator;
+use devices::{Kind, Recorder, hue};
+use openrgb_plugin::ui::{Event, Form, Update};
+use openrgb_plugin::{Color, Device, Host, LogLevel, Plugin, PluginInfo, export_plugin};
+use settings::Settings;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-/// Hears about colour changes made in OpenRGB (any thread, often).
-struct Strip {
-    host: Host,
-}
-
-impl DeviceHandler for Strip {
-    fn on_colors(&self, colors: &[Color]) {
-        let first = colors.first().copied().unwrap_or_default();
-        self.host.log(
-            LogLevel::Debug,
-            format!("[My Plugin] LED 1 is now {first:?}"),
-        );
-    }
+struct Live {
+    device: Arc<Device>,
+    recorder: Arc<Recorder>,
+    leds: usize,
 }
 
 #[derive(Default)]
-struct MyPlugin {
-    state: Mutex<Option<(Host, Device)>>,
+struct State {
+    host: Option<Host>,
+    settings: Settings,
+    devices: HashMap<Kind, Live>,
+    animator: Option<Animator>,
 }
 
-impl MyPlugin {
-    fn with_state(&self, f: impl FnOnce(&Host, &Device)) {
-        if let Some((host, device)) = self
-            .state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .as_ref()
-        {
-            f(host, device);
+#[derive(Default)]
+struct KitchenSink {
+    state: Mutex<State>,
+}
+
+fn log(host: &Host, level: LogLevel, message: &str) {
+    host.log(level, format!("[Kitchen Sink] {message}"));
+}
+
+impl State {
+    fn summaries(&self) -> Vec<(Kind, u64, String)> {
+        self.devices
+            .iter()
+            .map(|(kind, live)| {
+                let (n, c) = live.recorder.summary();
+                (*kind, n, format!("#{:02X}{:02X}{:02X}", c.r, c.g, c.b))
+            })
+            .collect()
+    }
+
+    /// Creates enabled devices that are missing and drops disabled ones.
+    fn sync_devices(&mut self) {
+        let Some(host) = self.host.clone() else {
+            return;
+        };
+        let settings = &self.settings;
+        self.devices.retain(|kind, _| settings.enabled(*kind));
+        for kind in Kind::ALL {
+            if !self.settings.enabled(kind) || self.devices.contains_key(&kind) {
+                continue;
+            }
+            let spec = kind.spec(&self.settings.name(kind));
+            let recorder = Arc::new(Recorder::new(host.clone(), kind));
+            match host.create_device(&spec, recorder.clone()) {
+                Ok(device) => {
+                    let live = Live {
+                        device: Arc::new(device),
+                        recorder,
+                        leds: spec.led_count(),
+                    };
+                    self.devices.insert(kind, live);
+                }
+                Err(e) => log(&host, LogLevel::Error, &e.to_string()),
+            }
         }
+        self.restart_animation();
+    }
+
+    fn restart_animation(&mut self) {
+        self.animator = None; // stops and joins the old thread
+        if let (true, Some(host), Some(strip)) = (
+            self.settings.animate,
+            self.host.clone(),
+            self.devices.get(&Kind::Strip),
+        ) {
+            self.animator = Some(Animator::start(
+                host,
+                &strip.device,
+                strip.leds,
+                self.settings.fps,
+            ));
+        }
+    }
+
+    fn status(&self, text: impl Into<String>) {
+        if let Some(host) = &self.host {
+            host.update_ui(&Update::text(form::STATUS, text));
+        }
+    }
+
+    fn refresh_table(&self) {
+        if let Some(host) = &self.host {
+            let rows = form::device_rows(&self.settings, &self.summaries());
+            host.update_ui(&Update::rows(form::DEVICES, rows));
+        }
+    }
+
+    fn save(&self) {
+        if let Some(host) = &self.host {
+            let result = host.save_settings(&self.settings);
+            self.status(match result {
+                Ok(()) => "Settings saved.".to_owned(),
+                Err(e) => format!("Saving failed: {e}"),
+            });
+        }
+    }
+
+    fn rainbow(&self) {
+        for live in self.devices.values() {
+            let colors: Vec<Color> = (0..live.leds)
+                .map(|i| hue(u32::try_from(i * 360 / live.leds.max(1)).unwrap_or(0)))
+                .collect();
+            live.device.set_colors(&colors);
+        }
+        self.status(format!(
+            "Painted {} devices (set_colors does not call the handlers).",
+            self.devices.len()
+        ));
+    }
+
+    fn read_back(&self) {
+        let mut parts: Vec<String> = self
+            .devices
+            .iter()
+            .map(|(kind, live)| {
+                let colors = live.device.colors();
+                let c = colors.first().copied().unwrap_or_default();
+                format!(
+                    "{kind:?}: {} LEDs, first #{:02X}{:02X}{:02X}",
+                    colors.len(),
+                    c.r,
+                    c.g,
+                    c.b
+                )
+            })
+            .collect();
+        parts.sort();
+        self.status(parts.join(" | "));
+        self.refresh_table();
+    }
+
+    fn rename_strip(&self) {
+        let name = self.settings.name(Kind::Strip);
+        if let Some(strip) = self.devices.get(&Kind::Strip) {
+            strip.device.update(&Kind::Strip.spec(&name));
+            self.status(format!("Strip renamed to '{name}'."));
+        }
+    }
+
+    fn log_all_levels(&self) {
+        if let Some(host) = &self.host {
+            for level in [
+                LogLevel::Error,
+                LogLevel::Warning,
+                LogLevel::Info,
+                LogLevel::Verbose,
+                LogLevel::Debug,
+                LogLevel::Trace,
+            ] {
+                log(host, level, &format!("log line at {level:?}"));
+            }
+            self.status("Wrote one line per log level (raise the log level to see all).");
+        }
+    }
+
+    fn toggle_device(&mut self, event: &Event) {
+        let (Some(kind), Some(checked)) =
+            (event.key.as_deref().and_then(Kind::from_key), event.checked)
+        else {
+            return;
+        };
+        self.settings.set_enabled(kind, checked);
+        self.sync_devices();
+        self.save();
+        self.refresh_table();
     }
 }
 
-impl Plugin for MyPlugin {
+impl KitchenSink {
+    fn state(&self) -> MutexGuard<'_, State> {
+        // The panic button poisons nothing (it panics before locking), but be robust anyway.
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+impl Plugin for KitchenSink {
     fn info(&self) -> PluginInfo {
         PluginInfo {
-            description: "An OpenRGB plugin written in Rust".into(),
+            description: "Exercises every feature of openrgb-plugin-rs".into(),
             version: env!("CARGO_PKG_VERSION").into(),
-            ..PluginInfo::new("MyPlugin", "My Plugin")
+            url: "https://github.com/Bluscream/openrgb-kitchen-sink-plugin".into(),
+            ..PluginInfo::new("KitchenSinkPlugin", "Kitchen Sink")
         }
     }
 
     fn load(&self, host: Host) {
-        let spec = DeviceSpec {
-            name: "My Strip".into(),
-            vendor: "My Plugin".into(),
-            serial: "my-plugin-strip".into(), // keep stable: profiles find devices by it
-            device_type: DeviceType::Ledstrip,
-            zones: vec![ZoneSpec::linear("Strip", 8)],
-            ..DeviceSpec::default()
-        };
-        match host.create_device(&spec, Arc::new(Strip { host: host.clone() })) {
-            Ok(device) => {
-                *self.state.lock().unwrap_or_else(PoisonError::into_inner) = Some((host, device));
-            }
-            Err(e) => host.log(LogLevel::Error, format!("[My Plugin] {e}")),
-        }
+        let settings = host.settings::<Settings>().unwrap_or_else(|e| {
+            log(&host, LogLevel::Warning, &format!("settings reset: {e}"));
+            Settings::default()
+        });
+        log(&host, LogLevel::Info, "loaded");
+        let mut state = self.state();
+        state.host = Some(host);
+        state.settings = settings;
+        state.sync_devices();
     }
 
     fn unload(&self) {
-        // Dropping the device removes it from OpenRGB.
-        self.state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .take();
+        let mut state = self.state();
+        state.animator = None;
+        state.devices.clear(); // dropping devices removes them from OpenRGB
     }
 
     fn ui(&self) -> Option<Form> {
-        let mut greeting = String::new();
-        self.with_state(|host, _| {
-            greeting = host.settings::<Settings>().unwrap_or_default().greeting;
-        });
-        Some(Form {
-            items: vec![
-                Item::Text {
-                    id: "greeting".into(),
-                    label: "Greeting".into(),
-                    value: greeting,
-                    placeholder: "Hello".into(),
-                    tooltip: String::new(),
-                },
-                Item::Button {
-                    id: "save".into(),
-                    label: "Save".into(),
-                },
-                Item::Label {
-                    id: "status".into(),
-                    text: String::new(),
-                },
-            ],
-        })
+        let state = self.state();
+        Some(form::build(&state.settings, &state.summaries()))
     }
 
     fn on_ui_event(&self, event: Event) {
-        if event.id != "save" {
-            return;
+        assert!(
+            event.id != "panic",
+            "kitchen-sink panic button: this panic is caught by openrgb-plugin"
+        );
+        let mut state = self.state();
+        state.settings.apply_inputs(&event);
+        match event.id.as_str() {
+            "save" => {
+                state.save();
+                state.restart_animation();
+                state.refresh_table();
+            }
+            "rainbow" => state.rainbow(),
+            "read" => state.read_back(),
+            "rename" => {
+                state.rename_strip();
+                state.refresh_table();
+            }
+            "log" => state.log_all_levels(),
+            form::DEVICES => state.toggle_device(&event),
+            _ => {}
         }
-        let settings = Settings {
-            greeting: event.text("greeting").unwrap_or_default().to_owned(),
-        };
-        self.with_state(|host, _| {
-            let status = match host.save_settings(&settings) {
-                Ok(()) => format!("Saved: {}", settings.greeting),
-                Err(e) => format!("Not saved: {e}"),
-            };
-            host.update_ui(&Update::text("status", status));
-        });
     }
 }
 
-export_plugin!(MyPlugin::default());
+export_plugin!(KitchenSink::default());

@@ -72,12 +72,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
-name = "openrgb-my-plugin"
+name = "openrgb-kitchen-sink-plugin"
 version = "0.1.0"
 dependencies = [
  "openrgb-plugin",
  "openrgb-plugin-build",
  "serde",
+ "serde_json",
 ]
 
 [[package]]
