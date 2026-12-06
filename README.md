@@ -60,6 +60,19 @@ from the [latest release](https://github.com/Bluscream/openrgb-kitchen-sink-plug
 (Windows x64, OpenRGB 1.1+, Qt 6.8.3), put `openrgb_kitchen_sink_plugin.dll` into
 `%APPDATA%\OpenRGB\plugins` and restart OpenRGB.
 
+<details><summary>Screenshots</summary>
+
+<table>
+<tr><th colspan="2">Plugin tab</th></tr>
+<tr><td colspan="2"><img src="docs/screenshots/tab-kitchen-sink.png" alt="Kitchen Sink tab"><br>Kitchen Sink tab</td></tr>
+<tr><th colspan="2">Settings &gt; Plugins</th></tr>
+<tr><td colspan="2"><img src="docs/screenshots/plugin-list.png" alt="Plugin list entry"><br>The plugin's entry with its icon</td></tr>
+</table>
+
+Regenerate with `pwsh tools/screenshots.ps1` after a release build: it runs a separate OpenRGB with a throwaway configuration and placeholder settings.
+
+</details>
+
 ## Build
 
 MSVC Rust toolchain on Windows (GCC/Clang on Linux) and Qt 6 matching your OpenRGB (official
