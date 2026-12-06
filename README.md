@@ -6,7 +6,7 @@ plugins in safe Rust. Created from
 [openrgb-plugin-template-rs](https://github.com/Bluscream/openrgb-plugin-template-rs). Use it as a
 reference for what the SDK can do, or as a smoke test after changing the SDK.
 
-![The Kitchen Sink tab in OpenRGB](docs/tab.png)
+![The Kitchen Sink tab after "Paint a rainbow on every device"](docs/screenshots/tab-kitchen-sink-rainbow.png)
 
 <details><summary><b>Click to show the screenshots</b></summary>
 
@@ -21,6 +21,11 @@ Regenerate with `pwsh tools/screenshots.ps1` after a release build. It runs a se
 
 </details>
 
+> [!NOTE]
+> This project was written largely by AI coding agents (Anthropic's Claude) under the maintainer's direction and review. It has unit tests and was tested live (see *Tested*), but expect rough edges; issues and reports are welcome.
+
+## Features
+
 | Feature | Where |
 |---|---|
 | Virtual devices of every zone layout: single LED, linear strip (16), matrix keypad (3x4 with an empty cell, named keys), two-zone fan | `src/devices.rs` |
@@ -33,9 +38,6 @@ Regenerate with `pwsh tools/screenshots.ps1` after a release build. It runs a se
 | Every settings-tab item: group (form and plain), label, text, password, int, checkbox, button, table with checkboxes | `src/form.rs` |
 | Updating colours and the tab from a background thread | *Animate the strip* (`src/animator.rs`) |
 | Panic safety: a panic in plugin code is caught and logged, OpenRGB keeps running | *Panic inside the plugin* |
-
-> [!NOTE]
-> This project was written largely by AI coding agents (Anthropic's Claude) under the maintainer's direction and review. It is tested (see the test sections), but expect rough edges; issues and reports are welcome.
 
 ## Install
 
@@ -82,7 +84,7 @@ OpenRGB 1.1 for Windows: Qt 6.8.3, `win64_msvc2022_64`):
 QMAKE=/path/to/Qt/6.8.3/<kit>/bin/qmake cargo build --release
 ```
 
-Copy `target/release/openrgb_kitchen_sink_plugin.dll` (Linux: `libopenrgb_kitchen_sink.so`) into
+Copy `target/release/openrgb_kitchen_sink_plugin.dll` (Linux: `libopenrgb_kitchen_sink_plugin.so`) into
 `%APPDATA%\OpenRGB\plugins` (Linux: `~/.config/OpenRGB/plugins`).
 
 Unit tests link the Qt shim, so Qt's `bin` directory must be on `PATH` (Windows) or the Qt
