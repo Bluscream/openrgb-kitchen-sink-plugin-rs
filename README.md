@@ -21,6 +21,9 @@ reference for what the SDK can do, or as a smoke test after changing the SDK.
 | Updating colours and the tab from a background thread | *Animate the strip* (`src/animator.rs`) |
 | Panic safety: a panic in plugin code is caught and logged, OpenRGB keeps running | *Panic inside the plugin* |
 
+> [!NOTE]
+> This project was written largely by AI coding agents (Anthropic's Claude) under the maintainer's direction and review. It is tested (see the test sections), but expect rough edges; issues and reports are welcome.
+
 ## Install
 
 One line, from the latest release (Windows x64 builds only so far; on other systems the script
