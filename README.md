@@ -8,6 +8,19 @@ reference for what the SDK can do, or as a smoke test after changing the SDK.
 
 ![The Kitchen Sink tab in OpenRGB](docs/tab.png)
 
+<details><summary><b>Click to show the screenshots</b></summary>
+
+<table>
+<tr><th colspan="2">Plugin tab</th></tr>
+<tr><td><img src="docs/screenshots/tab-kitchen-sink-rainbow.png" alt="After 'Paint a rainbow on every device'" width="400"><br>After 'Paint a rainbow on every device'</td><td><img src="docs/screenshots/tab-kitchen-sink.png" alt="Kitchen Sink tab" width="400"><br>Kitchen Sink tab</td></tr>
+<tr><th colspan="2">OpenRGB</th></tr>
+<tr><td><img src="docs/screenshots/devices.png" alt="The plugin's devices in OpenRGB's Devices tab" width="400"><br>The plugin's devices in OpenRGB's Devices tab</td><td><img src="docs/screenshots/plugin-list.png" alt="The plugin's entry in Settings > Plugins" width="400"><br>The plugin's entry in Settings > Plugins</td></tr>
+</table>
+
+Regenerate with `pwsh tools/screenshots.ps1` after a release build. It runs a separate OpenRGB with a throwaway configuration and placeholder data (`tools/screenshots/`), so nothing personal shows up.
+
+</details>
+
 | Feature | Where |
 |---|---|
 | Virtual devices of every zone layout: single LED, linear strip (16), matrix keypad (3x4 with an empty cell, named keys), two-zone fan | `src/devices.rs` |
@@ -59,21 +72,6 @@ Download **[openrgb_kitchen_sink_plugin-windows-x64.zip](https://github.com/Blus
 from the [latest release](https://github.com/Bluscream/openrgb-kitchen-sink-plugin-rs/releases/latest)
 (Windows x64, OpenRGB 1.1+, Qt 6.8.3), put `openrgb_kitchen_sink_plugin.dll` into
 `%APPDATA%\OpenRGB\plugins` and restart OpenRGB.
-
-## Screenshots
-
-<details><summary><b>Click to show the screenshots</b></summary>
-
-<table>
-<tr><th colspan="2">Plugin tab</th></tr>
-<tr><td><img src="docs/screenshots/tab-kitchen-sink-rainbow.png" alt="After 'Paint a rainbow on every device'" width="400"><br>After 'Paint a rainbow on every device'</td><td><img src="docs/screenshots/tab-kitchen-sink.png" alt="Kitchen Sink tab" width="400"><br>Kitchen Sink tab</td></tr>
-<tr><th colspan="2">OpenRGB</th></tr>
-<tr><td><img src="docs/screenshots/devices.png" alt="The plugin's devices in OpenRGB's Devices tab" width="400"><br>The plugin's devices in OpenRGB's Devices tab</td><td><img src="docs/screenshots/plugin-list.png" alt="The plugin's entry in Settings > Plugins" width="400"><br>The plugin's entry in Settings > Plugins</td></tr>
-</table>
-
-Regenerate with `pwsh tools/screenshots.ps1` after a release build. It runs a separate OpenRGB with a throwaway configuration and placeholder data (`tools/screenshots/`), so nothing personal shows up.
-
-</details>
 
 ## Build
 
