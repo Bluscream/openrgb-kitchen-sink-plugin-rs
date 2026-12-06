@@ -11,10 +11,8 @@ reference for what the SDK can do, or as a smoke test after changing the SDK.
 <details><summary><b>Click to show the screenshots</b></summary>
 
 <table>
-<tr><th colspan="2">Plugin tab</th></tr>
-<tr><td><img src="docs/screenshots/tab-kitchen-sink-rainbow.png" alt="After 'Paint a rainbow on every device'" width="400"><br>After 'Paint a rainbow on every device'</td><td><img src="docs/screenshots/tab-kitchen-sink.png" alt="Kitchen Sink tab" width="400"><br>Kitchen Sink tab</td></tr>
-<tr><th colspan="2">OpenRGB</th></tr>
-<tr><td><img src="docs/screenshots/devices.png" alt="The plugin's devices in OpenRGB's Devices tab" width="400"><br>The plugin's devices in OpenRGB's Devices tab</td><td><img src="docs/screenshots/plugin-list.png" alt="The plugin's entry in Settings > Plugins" width="400"><br>The plugin's entry in Settings > Plugins</td></tr>
+<tr><td width="50%" valign="top"><sub>Plugin tab</sub><br><b>After 'Paint a rainbow on every device'</b><br><a href="docs/screenshots/tab-kitchen-sink-rainbow.png"><img src="docs/screenshots/tab-kitchen-sink-rainbow.png" alt="After 'Paint a rainbow on every device'" width="100%"></a></td><td width="50%" valign="top"><sub>Plugin tab</sub><br><b>Kitchen Sink tab</b><br><a href="docs/screenshots/tab-kitchen-sink.png"><img src="docs/screenshots/tab-kitchen-sink.png" alt="Kitchen Sink tab" width="100%"></a></td></tr>
+<tr><td width="50%" valign="top"><sub>OpenRGB</sub><br><b>The plugin's devices in OpenRGB's Devices tab</b><br><a href="docs/screenshots/devices.png"><img src="docs/screenshots/devices.png" alt="The plugin's devices in OpenRGB's Devices tab" width="100%"></a></td><td width="50%" valign="top"><sub>OpenRGB</sub><br><b>The plugin's entry in Settings > Plugins</b><br><a href="docs/screenshots/plugin-list.png"><img src="docs/screenshots/plugin-list.png" alt="The plugin's entry in Settings > Plugins" width="100%"></a></td></tr>
 </table>
 
 Regenerate with `pwsh tools/screenshots.ps1` after a release build. It runs a separate OpenRGB with a throwaway configuration and placeholder data (`tools/screenshots/`), so nothing personal shows up.
