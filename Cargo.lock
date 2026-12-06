@@ -73,7 +73,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "openrgb-kitchen-sink-plugin-rs"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "openrgb-plugin",
  "openrgb-plugin-build",
@@ -83,8 +83,8 @@ dependencies = [
 
 [[package]]
 name = "openrgb-plugin"
-version = "0.1.0"
-source = "git+https://github.com/Bluscream/openrgb-plugin-rs#f10465f0710962866c5e2654a86feccf236fdb8d"
+version = "0.2.0"
+source = "git+https://github.com/Bluscream/openrgb-plugin-rs?tag=v0.2.0#43eaa049565e417cc716bc438fbeec9a09c88380"
 dependencies = [
  "openrgb-plugin-core",
  "serde_json",
@@ -92,8 +92,8 @@ dependencies = [
 
 [[package]]
 name = "openrgb-plugin-build"
-version = "0.1.0"
-source = "git+https://github.com/Bluscream/openrgb-plugin-rs#f10465f0710962866c5e2654a86feccf236fdb8d"
+version = "0.2.0"
+source = "git+https://github.com/Bluscream/openrgb-plugin-rs?tag=v0.2.0#43eaa049565e417cc716bc438fbeec9a09c88380"
 dependencies = [
  "cc",
  "qt-build-utils",
@@ -103,8 +103,8 @@ dependencies = [
 
 [[package]]
 name = "openrgb-plugin-core"
-version = "0.1.0"
-source = "git+https://github.com/Bluscream/openrgb-plugin-rs#f10465f0710962866c5e2654a86feccf236fdb8d"
+version = "0.2.0"
+source = "git+https://github.com/Bluscream/openrgb-plugin-rs?tag=v0.2.0#43eaa049565e417cc716bc438fbeec9a09c88380"
 dependencies = [
  "serde",
  "serde_json",
