@@ -5,6 +5,7 @@
 //! - writing colours to devices and reading them back, renaming a device (`Device::update`),
 //! - adding/removing devices at runtime (table checkboxes),
 //! - settings persisted in OpenRGB.json,
+//! - OpenRGB profile hooks (strip, animation and device visibility saved per profile),
 //! - logging at every level,
 //! - a settings tab using every item kind, updated from a background thread,
 //! - a deliberate panic, to show that the SDK catches it and OpenRGB keeps running.
@@ -12,12 +13,14 @@
 mod animator;
 mod devices;
 mod form;
+mod profile;
 mod settings;
 
 use animator::Animator;
 use devices::{Kind, Recorder, first_hex, rainbow};
 use openrgb_plugin::ui::{Event, Form, Update};
 use openrgb_plugin::{Device, Host, LogLevel, Plugin, PluginInfo, export_plugin};
+use serde_json::Value;
 use settings::Settings;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -192,6 +195,27 @@ impl State {
         self.save();
         self.refresh_table();
     }
+
+    /// After a profile changed the settings: devices, strip name, animation, tab and
+    /// OpenRGB.json all follow, so a restart keeps the profile's state.
+    fn apply_profile(&mut self) {
+        self.sync_devices(); // adds/removes devices and restarts the animation
+        let name = self.settings.name(Kind::Strip);
+        if let Some(strip) = self.devices.get(&Kind::Strip) {
+            strip.device.update(&Kind::Strip.spec(&name));
+        }
+        if let Some(host) = &self.host {
+            host.update_ui(&Update::value(
+                "strip_name",
+                self.settings.strip_name.clone(),
+            ));
+            host.update_ui(&Update::value("fps", self.settings.fps));
+            host.update_ui(&Update::value("animate", self.settings.animate));
+        }
+        self.save();
+        self.refresh_table();
+        self.status("Profile loaded.");
+    }
 }
 
 impl KitchenSink {
@@ -262,6 +286,36 @@ impl Plugin for KitchenSink {
             form::DEVICES => state.toggle_device(&event),
             _ => {}
         }
+    }
+
+    // Profile hooks: see src/profile.rs for what goes into a profile (and what never does).
+
+    fn on_profile_about_to_load(&self) {
+        // Nothing to tear down here; the hook is logged so it shows up in OpenRGB's log.
+        if let Some(host) = &self.state().host {
+            log(host, LogLevel::Debug, "profile about to load");
+        }
+    }
+
+    fn on_profile_load(&self, data: Value) {
+        let mut state = self.state();
+        let Some(host) = state.host.clone() else {
+            return;
+        };
+        match profile::load(&mut state.settings, &data) {
+            Ok(profile::Loaded::Nothing) => {
+                log(&host, LogLevel::Debug, "profile has no Kitchen Sink data");
+            }
+            Ok(profile::Loaded::Applied) => {
+                state.apply_profile();
+                log(&host, LogLevel::Info, "profile applied");
+            }
+            Err(e) => log(&host, LogLevel::Warning, &format!("profile ignored: {e}")),
+        }
+    }
+
+    fn on_profile_save(&self) -> Value {
+        profile::save(&self.state().settings)
     }
 }
 

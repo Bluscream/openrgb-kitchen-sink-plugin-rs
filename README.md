@@ -46,6 +46,15 @@ Regenerate with `pwsh tools/screenshots.ps1` after a release build. It runs a se
 | Every settings-tab item: group (form and plain), label, text, password, int, checkbox, button, table with checkboxes | `src/form.rs` |
 | Updating colours and the tab from a background thread | *Animate the strip* (`src/animator.rs`) |
 | Panic safety: a panic in plugin code is caught and logged, OpenRGB keeps running | *Panic inside the plugin* |
+| OpenRGB profile hooks (`on_profile_save` / `on_profile_about_to_load` / `on_profile_load`) | `src/profile.rs` |
+
+## Profiles
+
+Tick *Kitchen Sink Rust Plugin* under *Include In Profile* when saving an OpenRGB profile and
+the profile stores the strip name, the animation speed and on/off state, and which demo devices
+are shown. Loading the profile restores them (devices are added or removed, the tab updates)
+and writes them to `OpenRGB.json`, so they survive a restart. The *Secret* field is never
+stored in a profile. Profile data from an unknown or newer format is ignored and logged.
 
 ## Install
 
