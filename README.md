@@ -60,7 +60,9 @@ from the [latest release](https://github.com/Bluscream/openrgb-kitchen-sink-plug
 (Windows x64, OpenRGB 1.1+, Qt 6.8.3), put `openrgb_kitchen_sink_plugin.dll` into
 `%APPDATA%\OpenRGB\plugins` and restart OpenRGB.
 
-<details><summary>Screenshots</summary>
+## Screenshots
+
+<details><summary><b>Click to show the screenshots</b></summary>
 
 <table>
 <tr><th colspan="2">Plugin tab</th></tr>
