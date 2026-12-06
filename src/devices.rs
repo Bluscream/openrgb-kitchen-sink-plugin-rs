@@ -130,6 +130,19 @@ impl DeviceHandler for Recorder {
 }
 
 /// Hue (0..360) to a fully saturated colour.
+/// One colour per LED around the hue wheel, starting at red.
+pub fn rainbow(leds: usize) -> Vec<Color> {
+    (0..leds)
+        .map(|i| hue(u32::try_from(i * 360 / leds.max(1)).unwrap_or(0)))
+        .collect()
+}
+
+/// `#RRGGBB` of the first LED, black when there is none.
+pub fn first_hex(colors: &[Color]) -> String {
+    let c = colors.first().copied().unwrap_or_default();
+    format!("#{:02X}{:02X}{:02X}", c.r, c.g, c.b)
+}
+
 pub fn hue(degrees: u32) -> Color {
     let h = degrees % 360;
     let x = u8::try_from((h % 60) * 255 / 60).unwrap_or(u8::MAX);
@@ -177,5 +190,14 @@ mod tests {
         assert_eq!(hue(120), Color::new(0, 255, 0));
         assert_eq!(hue(240), Color::new(0, 0, 255));
         assert_eq!(hue(360), hue(0));
+    }
+
+    #[test]
+    fn rainbow_starts_red_and_shows_in_the_led_column() {
+        let colors = rainbow(16);
+        assert_eq!(colors.len(), 16);
+        assert_eq!(first_hex(&colors), "#FF0000");
+        assert_eq!(colors[8], hue(180));
+        assert_eq!(first_hex(&[]), "#000000");
     }
 }

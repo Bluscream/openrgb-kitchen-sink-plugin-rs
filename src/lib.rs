@@ -15,9 +15,9 @@ mod form;
 mod settings;
 
 use animator::Animator;
-use devices::{Kind, Recorder, hue};
+use devices::{Kind, Recorder, first_hex, rainbow};
 use openrgb_plugin::ui::{Event, Form, Update};
-use openrgb_plugin::{Color, Device, Host, LogLevel, Plugin, PluginInfo, export_plugin};
+use openrgb_plugin::{Device, Host, LogLevel, Plugin, PluginInfo, export_plugin};
 use settings::Settings;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -50,8 +50,9 @@ impl State {
         self.devices
             .iter()
             .map(|(kind, live)| {
-                let (n, c) = live.recorder.summary();
-                (*kind, n, format!("#{:02X}{:02X}{:02X}", c.r, c.g, c.b))
+                // Updates counted from OpenRGB; LED 1 as the device holds it now, whoever set it.
+                let (n, _) = live.recorder.summary();
+                (*kind, n, first_hex(&live.device.colors()))
             })
             .collect()
     }
@@ -125,15 +126,14 @@ impl State {
 
     fn rainbow(&self) {
         for live in self.devices.values() {
-            let colors: Vec<Color> = (0..live.leds)
-                .map(|i| hue(u32::try_from(i * 360 / live.leds.max(1)).unwrap_or(0)))
-                .collect();
-            live.device.set_colors(&colors);
+            live.device.set_colors(&rainbow(live.leds));
         }
         self.status(format!(
             "Painted {} devices (set_colors does not call the handlers).",
             self.devices.len()
         ));
+        // set_colors bypasses the colour handlers, so the table has to be refreshed here.
+        self.refresh_table();
     }
 
     fn read_back(&self) {
