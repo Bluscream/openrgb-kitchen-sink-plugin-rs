@@ -1,3 +1,15 @@
+<p align="center"><img src="docs/banner.png" alt="OpenRGB Kitchen Sink plugin (Rust)" width="100%"></p>
+
+<p align="center">
+  <a href="https://github.com/Bluscream/openrgb-kitchen-sink-plugin-rs/releases/latest"><img src="https://img.shields.io/github/v/release/Bluscream/openrgb-kitchen-sink-plugin-rs" alt="Latest release"></a>
+  <a href="https://github.com/Bluscream/openrgb-kitchen-sink-plugin-rs/releases"><img src="https://img.shields.io/github/downloads/Bluscream/openrgb-kitchen-sink-plugin-rs/total" alt="Downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Bluscream/openrgb-kitchen-sink-plugin-rs" alt="Licence"></a>
+  <a href="https://github.com/Bluscream/openrgb-kitchen-sink-plugin-rs/commits/main"><img src="https://img.shields.io/github/last-commit/Bluscream/openrgb-kitchen-sink-plugin-rs" alt="Last commit"></a>
+  <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/Rust-2024_edition-CE422B?logo=rust" alt="Rust"></a>
+  <a href="https://openrgb.org"><img src="https://img.shields.io/badge/OpenRGB_plugin_API-5-5B2C83" alt="OpenRGB plugin API 5"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/platform-Windows_x64_(Linux_pending)-0078D6" alt="Platform: Windows x64, Linux pending"></a>
+</p>
+
 # OpenRGB Kitchen Sink plugin (Rust)
 
 An [OpenRGB](https://openrgb.org) plugin that exercises **every feature** of
@@ -5,8 +17,6 @@ An [OpenRGB](https://openrgb.org) plugin that exercises **every feature** of
 plugins in safe Rust. Created from
 [openrgb-plugin-template-rs](https://github.com/Bluscream/openrgb-plugin-template-rs). Use it as a
 reference for what the SDK can do, or as a smoke test after changing the SDK.
-
-![The Kitchen Sink tab after "Paint a rainbow on every device"](docs/screenshots/tab-kitchen-sink-rainbow.png)
 
 <details><summary><b>Click to show the screenshots</b></summary>
 
