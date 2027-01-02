@@ -83,8 +83,8 @@ dependencies = [
 
 [[package]]
 name = "openrgb-plugin"
-version = "0.2.2"
-source = "git+https://github.com/Bluscream/openrgb-plugin-rs?tag=v0.2.2#205e3c3e4ffc5ec40611ac74008eb7ee84b776a1"
+version = "0.5.0"
+source = "git+https://github.com/Bluscream/openrgb-plugin-rs?tag=v0.5.0#bc12f98b5c4aa2177b4caf0ea7988c813df8bc8c"
 dependencies = [
  "openrgb-plugin-core",
  "serde_json",
@@ -103,8 +103,8 @@ dependencies = [
 
 [[package]]
 name = "openrgb-plugin-core"
-version = "0.2.2"
-source = "git+https://github.com/Bluscream/openrgb-plugin-rs?tag=v0.2.2#205e3c3e4ffc5ec40611ac74008eb7ee84b776a1"
+version = "0.5.0"
+source = "git+https://github.com/Bluscream/openrgb-plugin-rs?tag=v0.5.0#bc12f98b5c4aa2177b4caf0ea7988c813df8bc8c"
 dependencies = [
  "serde",
  "serde_json",
